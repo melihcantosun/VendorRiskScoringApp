@@ -7,7 +7,7 @@
 ## Hızlı Başlangıç (Docker Compose)
 1. Depoyu klonlayın ve kök dizine geçin:
    ```bash
-   git clone <repo-url>
+   git clone https://github.com/melihcantosun/VendorRiskScoringApp.git
    cd VendorRisk
    ```
 2. Docker servislerini başlatın (API + Postgres + Elasticsearch + Kibana + Redis):
