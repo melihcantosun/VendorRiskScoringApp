@@ -1,0 +1,89 @@
+version: "3.9"
+
+services:
+  api:
+    container_name: vendor_api
+    build:
+      context: .
+      dockerfile: src/VendorRisk.Api/Dockerfile
+    ports:
+      - "5180:5180"
+    depends_on:
+      postgres:
+        condition: service_started
+      elasticsearch:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: "Development"
+      ASPNETCORE_URLS: "http://0.0.0.0:5180"
+      ConnectionStrings__VendorDb: "Host=postgres;Port=5432;Database=vendorrisk_db;Username=postgres;Password=postgres"
+      ConnectionStrings__Redis: "redis:6379"
+    networks:
+      - vendornet
+
+  postgres:
+    image: postgres:16
+    container_name: vendor_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: vendorrisk_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - vendornet
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.0
+    container_name: vendor_elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsSL http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - vendornet
+
+  redis:
+    image: redis:7
+    container_name: vendor_redis
+    ports:
+      - "6379:6379"
+    restart: always
+    networks:
+      - vendornet
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.12.0
+    container_name: vendor_kibana
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    networks:
+      - vendornet
+
+volumes:
+  postgres_data:
+
+networks:
+  vendornet:

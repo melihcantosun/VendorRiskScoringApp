@@ -1,0 +1,15 @@
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.certs,
+.docs {
+  margin-top: 8px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}

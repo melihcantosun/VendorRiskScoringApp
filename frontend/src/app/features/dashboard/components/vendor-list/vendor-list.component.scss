@@ -1,0 +1,16 @@
+.table-wrapper {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+}
+
+.selected {
+  background: #e3f2fd;
+}
+
+.empty {
+  padding: 12px;
+  color: #757575;
+}

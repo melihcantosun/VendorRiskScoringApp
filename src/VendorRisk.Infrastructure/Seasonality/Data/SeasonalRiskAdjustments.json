@@ -1,0 +1,20 @@
+{
+  "periods": [
+    {
+      "name": "YearEnd",
+      "start": "12-20",
+      "end": "12-31",
+      "financialMultiplier": 1.10,
+      "operationalMultiplier": 1.05,
+      "securityMultiplier": 1.00
+    },
+    {
+      "name": "BlackFridayWeek",
+      "start": "11-20",
+      "end": "11-27",
+      "financialMultiplier": 1.00,
+      "operationalMultiplier": 1.15,
+      "securityMultiplier": 1.10
+    }
+  ]
+}

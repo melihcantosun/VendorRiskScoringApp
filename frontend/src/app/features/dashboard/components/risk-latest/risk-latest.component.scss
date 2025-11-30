@@ -1,0 +1,31 @@
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.score .label {
+  font-size: 12px;
+  color: #757575;
+}
+
+.score .value {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.dimensions {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  margin: 12px 0;
+}
+
+.dimension mat-card-title {
+  font-size: 14px;
+}
+
+.reasons {
+  margin-top: 8px;
+}

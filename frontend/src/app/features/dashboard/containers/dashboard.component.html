@@ -1,0 +1,32 @@
+<div class="dashboard">
+  <div class="top">
+    <div class="left">
+      <app-vendor-list
+        [vendors]="vendors"
+        [selectedVendorId]="selectedVendorId"
+        (selectVendor)="onVendorSelected($event)">
+      </app-vendor-list>
+    </div>
+    <div class="right">
+      <app-vendor-details [vendor]="selectedVendor"></app-vendor-details>
+      <app-risk-latest
+        [risk]="latestRisk"
+        [calculating]="calculatingRisk"
+        (calculate)="onAssessRisk()">
+      </app-risk-latest>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <app-risk-history [history]="riskHistory"></app-risk-history>
+  </div>
+
+  <mat-progress-bar
+    *ngIf="loadingVendors || loadingRisk || loadingHistory"
+    mode="indeterminate">
+  </mat-progress-bar>
+
+  <mat-card *ngIf="errorMessage" class="error-card">
+    {{ errorMessage }}
+  </mat-card>
+</div>

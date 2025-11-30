@@ -1,0 +1,19 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Risk History</mat-card-title>
+    <mat-card-subtitle>Scores over time</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <div *ngIf="chartData.datasets.length; else emptyHistory">
+      <canvas
+        baseChart
+        [data]="chartData"
+        [options]="chartOptions"
+        chartType="line">
+      </canvas>
+    </div>
+    <ng-template #emptyHistory>
+      <div class="empty">No risk history yet.</div>
+    </ng-template>
+  </mat-card-content>
+</mat-card>

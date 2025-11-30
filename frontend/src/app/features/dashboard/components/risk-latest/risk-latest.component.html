@@ -1,0 +1,56 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Latest Risk</mat-card-title>
+    <mat-card-subtitle>Aggregated vendor risk and dimensions</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-actions>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="onCalculate()"
+      [disabled]="calculating">
+      <mat-progress-spinner
+        *ngIf="calculating"
+        mode="indeterminate"
+        diameter="16"
+        strokeWidth="3">
+      </mat-progress-spinner>
+      <span *ngIf="!calculating">Calculate Risk</span>
+    </button>
+  </mat-card-actions>
+
+  <mat-card-content *ngIf="risk; else noRisk">
+    <div class="summary">
+      <div class="score">
+        <span class="label">Score</span>
+        <span class="value">{{ risk.score | number : '1.2-2' }}</span>
+      </div>
+      <mat-chip color="primary" selected>{{ risk.level }}</mat-chip>
+    </div>
+
+    <div class="dimensions">
+      <mat-card class="dimension" *ngFor="let dim of risk.dimensions">
+        <mat-card-title>{{ dim.dimension }}</mat-card-title>
+        <mat-card-subtitle>{{ dim.level }} ({{ dim.score | number : '1.2-2' }})</mat-card-subtitle>
+        <mat-list dense>
+          <mat-list-item *ngFor="let reason of dim.reasons">{{ reason }}</mat-list-item>
+          <mat-list-item *ngIf="!dim.reasons.length">No reasons provided</mat-list-item>
+        </mat-list>
+      </mat-card>
+    </div>
+
+    <div class="reasons">
+      <h4>Similarity Reasons</h4>
+      <mat-chip-listbox aria-label="Similarity reasons">
+        <mat-chip-option *ngFor="let reason of risk.similarityReasons">{{ reason }}</mat-chip-option>
+        <mat-chip-option *ngIf="!risk.similarityReasons.length" disabled>No reasons returned</mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+  </mat-card-content>
+
+  <ng-template #noRisk>
+    <mat-card-content>
+      No risk assessment yet. Run "Calculate Risk" to generate one.
+    </mat-card-content>
+  </ng-template>
+</mat-card>

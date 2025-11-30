@@ -1,0 +1,45 @@
+# OS
+.DS_Store
+
+# Build outputs
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+TestResults/
+[Rr]elease*/
+[Dd]ebug*/
+
+# IDE-specific
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# VS Code (share common configs)
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Packages
+*.nupkg
+*.snupkg
+packages/
+
+# Coverage
+*.coverage
+*.coveragexml
+coverage/
+
+# Environment & secrets
+.env
+.env.*
+appsettings.*.local.json
+secrets.json
+
+# Misc
+*.log
+*.tmp
+*.bak

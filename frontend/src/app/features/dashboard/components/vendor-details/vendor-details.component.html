@@ -1,0 +1,60 @@
+<mat-card *ngIf="vendor; else noVendor">
+  <mat-card-header>
+    <mat-card-title>{{ vendor.name }}</mat-card-title>
+    <mat-card-subtitle>Vendor details</mat-card-subtitle>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="details-grid">
+      <div>
+        <h4>Financial Health</h4>
+        <p>{{ vendor.financialHealth }}</p>
+      </div>
+      <div>
+        <h4>SLA Uptime</h4>
+        <p>{{ vendor.slaUptime }}%</p>
+      </div>
+      <div>
+        <h4>Major Incidents (12M)</h4>
+        <p>{{ vendor.majorIncidentsLast12M }}</p>
+      </div>
+    </div>
+
+    <div class="certs">
+      <h4>Security Certs</h4>
+      <mat-chip-listbox aria-label="certifications">
+        <mat-chip-option *ngFor="let cert of vendor.securityCerts">{{ cert }}</mat-chip-option>
+        <mat-chip-option *ngIf="vendor.securityCerts.length === 0" disabled>No certifications</mat-chip-option>
+      </mat-chip-listbox>
+    </div>
+
+    <div class="docs">
+      <h4>Documents</h4>
+      <mat-list>
+        <mat-list-item>
+          Contract
+          <span class="spacer"></span>
+          <mat-icon color="primary" *ngIf="vendor.contractValid">check_circle</mat-icon>
+          <mat-icon color="warn" *ngIf="!vendor.contractValid">cancel</mat-icon>
+        </mat-list-item>
+        <mat-list-item>
+          Privacy Policy
+          <span class="spacer"></span>
+          <mat-icon color="primary" *ngIf="vendor.privacyPolicyValid">check_circle</mat-icon>
+          <mat-icon color="warn" *ngIf="!vendor.privacyPolicyValid">cancel</mat-icon>
+        </mat-list-item>
+        <mat-list-item>
+          Pentest Report
+          <span class="spacer"></span>
+          <mat-icon color="primary" *ngIf="vendor.pentestReportValid">check_circle</mat-icon>
+          <mat-icon color="warn" *ngIf="!vendor.pentestReportValid">cancel</mat-icon>
+        </mat-list-item>
+      </mat-list>
+    </div>
+  </mat-card-content>
+</mat-card>
+
+<ng-template #noVendor>
+  <mat-card>
+    <mat-card-content>Select a vendor to view details.</mat-card-content>
+  </mat-card>
+</ng-template>

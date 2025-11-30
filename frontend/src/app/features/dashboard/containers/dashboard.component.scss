@@ -1,0 +1,31 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.top {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 2fr;
+}
+
+.right {
+  display: grid;
+  gap: 12px;
+}
+
+.bottom {
+  width: 100%;
+}
+
+.error-card {
+  background: #ffebee;
+  color: #c62828;
+}
+
+@media (max-width: 960px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
+}

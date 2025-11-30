@@ -1,0 +1,22 @@
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+EXPOSE 8080
+
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+COPY ["src/VendorRisk.Api/VendorRisk.Api.csproj", "src/VendorRisk.Api/"]
+COPY ["src/VendorRisk.Application/VendorRisk.Application.csproj", "src/VendorRisk.Application/"]
+COPY ["src/VendorRisk.Infrastructure/VendorRisk.Infrastructure.csproj", "src/VendorRisk.Infrastructure/"]
+COPY ["src/VendorRisk.Domain/VendorRisk.Domain.csproj", "src/VendorRisk.Domain/"]
+
+RUN dotnet restore "src/VendorRisk.Api/VendorRisk.Api.csproj"
+
+COPY . .
+WORKDIR "/src/src/VendorRisk.Api"
+RUN dotnet publish -c Release -o /app/publish
+
+FROM base AS final
+WORKDIR /app
+COPY --from=build /app/publish .
+ENTRYPOINT ["dotnet", "VendorRisk.Api.dll"]
