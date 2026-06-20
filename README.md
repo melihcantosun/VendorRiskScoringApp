@@ -1,92 +1,240 @@
-# VendorRisk – Kurulum ve Çalıştırma Rehberi
+# VendorRiskScoringApp
 
-## Gereksinimler
+VendorRiskScoringApp is a sample enterprise application built with **.NET 8** and **Angular** for managing vendors and calculating vendor risk scores.
+
+The project demonstrates layered backend architecture, CQRS-style application flow, Redis caching, PostgreSQL persistence, structured logging with Serilog, Elasticsearch/Kibana integration, Docker Compose setup, and automated tests.
+
+## Highlights
+
+- .NET 8 Web API backend
+- Angular frontend
+- PostgreSQL database
+- Redis caching
+- Elasticsearch and Kibana integration
+- Serilog structured logging
+- Correlation ID middleware
+- Docker Compose based local setup
+- EF Core migrations and sample data seeding
+- Unit and integration test project
+- Swagger API documentation
+
+## Tech Stack
+
+**Backend:** .NET 8, ASP.NET Core Web API, C#, MediatR, FluentValidation, Entity Framework Core, Serilog  
+**Frontend:** Angular, TypeScript, HTML, SCSS  
+**Infrastructure:** PostgreSQL, Redis, Elasticsearch, Kibana, Docker, Docker Compose
+
+## Project Structure
+
+```text
+VendorRiskScoringApp/
+├── frontend/
+├── src/
+│   ├── VendorRisk.Api/
+│   ├── VendorRisk.Application/
+│   ├── VendorRisk.Domain/
+│   └── VendorRisk.Infrastructure/
+├── tests/
+│   └── VendorRisk.Tests/
+├── docker-compose.yml
+└── VendorRisk.sln
+```
+
+## Requirements
+
 - .NET 8 SDK
-- Docker ve Docker Compose
+- Docker
+- Docker Compose
 
-## Hızlı Başlangıç (Docker Compose)
-1. Depoyu klonlayın ve kök dizine geçin:
-   ```bash
-   git clone https://github.com/melihcantosun/VendorRiskScoringApp.git
-   cd VendorRisk
-   ```
-2. Docker servislerini başlatın (API + Postgres + Elasticsearch + Kibana + Redis):
-   ```bash
-   docker-compose up --build
-   ```
-   - API: http://localhost:5180
-   - PostgreSQL: localhost:5432 (kullanıcı/parola: postgres/postgres, DB: vendorrisk_db)
-   - Elasticsearch: http://localhost:9200
-- Kibana: http://localhost:5601
-- Redis: localhost:6379
+## Quick Start with Docker Compose
 
-3. Geliştirme ortamı connection string’leri (varsayılan):
-   - `src/VendorRisk.Api/appsettings.Development.json`
-     ```json
-     "ConnectionStrings": {
-       "VendorDb": "Host=localhost;Port=5432;Database=vendor_risk;Username=postgres;Password=postgres",
-       "Redis": "localhost:6379"
-     }
-     ```
-   Docker Compose içindeki API servisi, environment ile Postgres ve Redis adreslerini `postgres` / `redis` host isimleriyle alır.
+Clone the repository and navigate to the project folder:
 
-## Veritabanı ve Migration
-- API `Development` ortamında açılırken otomatik olarak EF Core migration’larını çalıştırır ve örnek veriyi seed eder (bkz. `Program.cs` ve `DatabaseSeeder`).
-- Manuel migration eklemek isterseniz:
-  ```bash
-  dotnet ef migrations add <Name> -p src/VendorRisk.Infrastructure -s src/VendorRisk.Api
-  dotnet ef database update -p src/VendorRisk.Infrastructure -s src/VendorRisk.Api
-  ```
-  (EF CLI için `dotnet tool install --global dotnet-ef` gerekebilir.)
+```bash
+git clone https://github.com/melihcantosun/VendorRiskScoringApp.git
+cd VendorRiskScoringApp
+```
 
-## Uygulamayı Yerelde Çalıştırma (Docker olmadan)
-1. Postgres ve Redis’i yerelde çalıştırın (veya connection string’leri kendi ortamınıza göre güncelleyin).
-2. API’yi başlatın:
-   ```bash
-   cd src/VendorRisk.Api
-  dotnet run
-  ```
-   API `http://localhost:5180` üzerinde açılır.
+Start the application and required services:
 
-## Mimari ve Özellikler
-- Katmanlar: Domain (kurallar, risk motoru), Application (CQRS, cache), Infrastructure (EF Core, Redis, Serilog), Api (MediatR + FluentValidation).
-- Risk motoru: Kural bazlı, ağırlıklı formül `0.4*financial + 0.3*operational + 0.3*((security+compliance)/2)`, similarity boost (max +30%).
-- Kurallar: Finansal (düşük/strong health), Operasyonel (SLA drop, major incident), Güvenlik/Compliance (ISO27001 eksik, failed pentest, expired privacy policy, expired contract).
-- Similarity Matrix: `RiskSimilarity/Data/RiskFactorMatrix.json`, açıklamalar ve similarity boost için kullanılır.
-- Cache: Redis; Vendor DTO (5 dk), Risk history (15 dk); update/risk evaluate sonrası invalidation.
-- Logging: Serilog (console + Elasticsearch), CorrelationId middleware, request logging enrichment, structured exception logları.
-- Seeding: `Persistence/Seed/SampleVendorData.json` otomatik yüklenir (Development).
+```bash
+docker-compose up --build
+```
 
-## Sağlanan Servisler ve Logging
-- Serilog logları konsola ve Elasticsearch’e gönderilir. Kibana ile logları görselleştirebilirsiniz.
-- CorrelationId middleware (X-Correlation-ID) ve request logging diagnostic alanları devrededir.
+The following services will be available:
 
-## Önemli Portlar
-- API: 5180
-- PostgreSQL: 5432
-- Elasticsearch: 9200
-- Kibana: 5601
-- Redis: 6379
+| Service | URL / Port |
+|---|---|
+| API | http://localhost:5180 |
+| Swagger | http://localhost:5180/swagger |
+| PostgreSQL | localhost:5432 |
+| Redis | localhost:6379 |
+| Elasticsearch | http://localhost:9200 |
+| Kibana | http://localhost:5601 |
 
-## Testler
-Tüm birim ve entegrasyon testlerini çalıştırmak için:
+Default PostgreSQL settings:
+
+```text
+Username: postgres
+Password: postgres
+Database: vendorrisk_db
+```
+
+## Local Development without Docker
+
+Make sure PostgreSQL and Redis are running locally, then update the connection strings if needed.
+
+Default development connection strings are located in:
+
+```text
+src/VendorRisk.Api/appsettings.Development.json
+```
+
+Example:
+
+```json
+"ConnectionStrings": {
+  "VendorDb": "Host=localhost;Port=5432;Database=vendor_risk;Username=postgres;Password=postgres",
+  "Redis": "localhost:6379"
+}
+```
+
+Run the API:
+
+```bash
+cd src/VendorRisk.Api
+dotnet run
+```
+
+The API will be available at:
+
+```text
+http://localhost:5180
+```
+
+## Database and Migrations
+
+In the Development environment, the API automatically applies EF Core migrations and seeds sample vendor data during startup.
+
+Manual migration commands:
+
+```bash
+dotnet ef migrations add <Name> -p src/VendorRisk.Infrastructure -s src/VendorRisk.Api
+dotnet ef database update -p src/VendorRisk.Infrastructure -s src/VendorRisk.Api
+```
+
+If EF CLI is not installed:
+
+```bash
+dotnet tool install --global dotnet-ef
+```
+
+## Architecture and Features
+
+The solution follows a layered structure:
+
+- **Domain:** Business rules and risk scoring logic
+- **Application:** CQRS-style application flow, validation, caching logic
+- **Infrastructure:** EF Core persistence, Redis, Serilog, external infrastructure concerns
+- **API:** HTTP endpoints, middleware, request handling, Swagger
+
+Main features:
+
+- Vendor creation, update and listing
+- Vendor risk assessment
+- Rule-based risk scoring engine
+- Weighted scoring formula
+- Similarity-based risk boost
+- Redis-based caching
+- Cache invalidation after vendor updates and risk assessment operations
+- Structured request and exception logging
+- Correlation ID support with `X-Correlation-ID`
+- Sample data seeding in Development environment
+
+## Risk Scoring Logic
+
+The risk engine evaluates vendors across multiple dimensions:
+
+- Financial
+- Operational
+- Security
+- Compliance
+
+The weighted score calculation is based on the following formula:
+
+```text
+0.4 * financial + 0.3 * operational + 0.3 * ((security + compliance) / 2)
+```
+
+Similarity rules can increase the final risk score by up to 30%.
+
+The final score is normalized between 0 and 1 and mapped to one of the following risk levels:
+
+- Low
+- Medium
+- High
+- Critical
+
+## Caching
+
+Redis is used for caching frequently requested data.
+
+| Data | TTL |
+|---|---|
+| Vendor detail DTO | 5 minutes |
+| Vendor risk history | 15 minutes |
+
+Cache entries are invalidated after vendor updates and risk assessment operations.
+
+## Logging
+
+Serilog is configured for structured logging.
+
+Logs are written to:
+
+- Console
+- Elasticsearch
+
+Kibana can be used to inspect and visualize logs.
+
+The API also includes correlation ID middleware. Requests can include the following header:
+
+```text
+X-Correlation-ID
+```
+
+This value is carried through the request/response flow and structured logs.
+
+## Running Tests
+
+Run all unit and integration tests:
+
 ```bash
 dotnet test
 ```
 
-## Özet API Uçları
-- `POST /api/vendors` – Vendor oluştur
-- `GET /api/vendors/{id}` – Vendor detay (5 dk TTL cache)
-- `PUT /api/vendors/{id}` – Vendor güncelle (cache invalidation)
-- `POST /api/vendors/{id}/risk/assess` – Risk hesapla ve kaydet (cache invalidation)
-- `GET /api/vendors/{id}/risk` – Son risk
-- `GET /api/vendors/{id}/risk-history` – Risk geçmişi (15 dk TTL cache)
-- `GET /api/vendors` – Vendor listesi
+## API Endpoints
 
-### Örnek İstek/Response
-**Vendor oluşturma**
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/vendors` | Create vendor |
+| GET | `/api/vendors` | Get vendor list |
+| GET | `/api/vendors/{id}` | Get vendor detail |
+| PUT | `/api/vendors/{id}` | Update vendor |
+| POST | `/api/vendors/{id}/risk/assess` | Calculate and save vendor risk |
+| GET | `/api/vendors/{id}/risk` | Get latest vendor risk |
+| GET | `/api/vendors/{id}/risk-history` | Get vendor risk history |
+
+## Example Request
+
+Create vendor:
+
 ```http
 POST /api/vendors
+Content-Type: application/json
+```
+
+```json
 {
   "name": "TechPlus Solutions",
   "financialHealth": 78,
@@ -99,11 +247,14 @@ POST /api/vendors
 }
 ```
 
-**Risk değerlendirme**
+Assess vendor risk:
+
 ```http
 POST /api/vendors/1/risk/assess
 ```
-Örnek çıktı:
+
+Example response:
+
 ```json
 {
   "success": true,
@@ -112,7 +263,14 @@ POST /api/vendors/1/risk/assess
     "score": 0.78,
     "level": "High",
     "dimensions": [
-      { "dimension": "Financial", "score": 0.6, "level": "High", "reasons": ["Financial health below 50."] }
+      {
+        "dimension": "Financial",
+        "score": 0.6,
+        "level": "High",
+        "reasons": [
+          "Financial health below 50."
+        ]
+      }
     ],
     "similarityReasons": [
       "missingISO27001 correlates with: weakAccessControl, noEncryptionPolicy, failedAudit"
@@ -121,15 +279,49 @@ POST /api/vendors/1/risk/assess
 }
 ```
 
-## Kullanım ve Beklenen Davranış
-- Risk hesaplama akışı: Vendor profili kurallar üzerinden puanlanır, boyut skorları ağırlıklandırılır, similarity eşleşmeleri toplam skoru en fazla %30 artırabilir, sonuç 0-1 aralığında normalizasyonla verilir (Low/Medium/High/Critical).
-- Swagger: `http://localhost:5180/swagger` (Development) üzerinden uçları deneyebilirsiniz.
-- Sağlık/log: Container loglarında Serilog çıktıları, Elasticsearch/Kibana ile JSON log sorguları yapılabilir; X-Correlation-ID header’ı istek/yanıt ve loglarda taşınır.
+## Troubleshooting
 
-## Sorun Giderme
-- **“relation ... already exists” migration hatası**: Kalıcı Postgres volume eski şemayla doluysa `docker-compose down -v` ile volume’ı temizleyip yeniden `up --build` çalıştırın.
-- **Seed çalışmadı mı?** API loglarında “Sample vendor data seeded.” mesajını kontrol edin. Postgres’e bağlanıp `select count(*) from "Vendors";` ile doğrulayın.
-- **Redis bağlantı hatası**: Docker’da Redis servisi ayakta mı? `docker ps` ile kontrol edin, gerekirse `ConnectionStrings:Redis` ayarını gözden geçirin.
-- **Elasticsearch health**: Compose healthcheck ekli; yine de `curl http://localhost:9200/_cluster/health` ile doğrulayın.
+### Migration error: relation already exists
 
-Bu adımları takip ederek projeyi baştan sorunsuz ayağa kaldırabilirsiniz. Sorun yaşarsanız bağlantı string’lerini ve Docker servislerinin sağlık durumunu kontrol edin.
+If the persistent PostgreSQL volume contains an old schema, remove the volume and rebuild the containers:
+
+```bash
+docker-compose down -v
+docker-compose up --build
+```
+
+### Seed data is not created
+
+Check the API logs for the following message:
+
+```text
+Sample vendor data seeded.
+```
+
+You can also verify the vendor count in PostgreSQL:
+
+```sql
+select count(*) from "Vendors";
+```
+
+### Redis connection error
+
+Make sure the Redis container is running:
+
+```bash
+docker ps
+```
+
+Also verify the Redis connection string in the application settings.
+
+### Elasticsearch health check
+
+Check Elasticsearch health manually:
+
+```bash
+curl http://localhost:9200/_cluster/health
+```
+
+## Notes
+
+This project is designed as a portfolio/sample enterprise application to demonstrate backend architecture, frontend integration, caching, logging, Docker-based local infrastructure, and risk scoring logic.
